@@ -1,0 +1,73 @@
+# WordPress Core (Studio manages this)
+/index.php
+/license.txt
+/readme.html
+/wp-activate.php
+/wp-admin/
+/wp-blog-header.php
+/wp-comments-post.php
+/wp-config-sample.php
+/wp-cron.php
+/wp-includes/
+/wp-links-opml.php
+/wp-load.php
+/wp-login.php
+/wp-mail.php
+/wp-settings.php
+/wp-signup.php
+/wp-trackback.php
+/xmlrpc.php
+
+# WordPress Configuration
+/wp-config.php
+wp-config-local.php
+.htaccess
+
+# Database & Cache
+wp-content/database/
+wp-content/cache/
+wp-content/db.php
+
+# Uploads (user-generated, manage separately)
+/wp-content/uploads/
+
+# wp-content - Managed by WordPress Studio
+# Track custom themes/plugins separately when created
+/wp-content/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# IDE & System
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Node & Build
+node_modules/
+dist/
+build/
+.next/
+npm-debug.log*
+
+# Logs
+error_log
+*.log
+
+# OS
+.AppleDouble
+.LSOverride
+
+# SQLite Database file (local development)
+*.sqlite
+*.sqlite3
+*.ht.sqlite
+
+# Must-use plugins (managed by Studio)
+/wp-content/mu-plugins/sqlite-*
