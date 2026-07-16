@@ -1,3 +1,22 @@
 {
-  "enableAllProjectMcpServers": true
+  "enableAllProjectMcpServers": true,
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "deny": [
+      "Bash(security find-generic-password *)",
+      "Bash(security find-internet-password *)",
+      "Bash(find / *)"
+    ],
+    "allow": [
+      "Bash(studio wp post list*)",
+      "Bash(studio wp option get *)",
+      "Bash(studio wp post get *)",
+      "Bash(curl -s https://api.figma.com/v1/*)",
+      "Bash(studio wp plugin list*)",
+      "Bash(studio status)",
+      "Bash(studio wp post meta get *)",
+      "Bash(studio --version)",
+      "Bash(curl -s http://localhost:8882/*)"
+    ]
+  }
 }
