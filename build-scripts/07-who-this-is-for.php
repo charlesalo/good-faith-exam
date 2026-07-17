@@ -69,20 +69,69 @@ function text_wrap( $widget, $width ) {
 	];
 }
 
-function checklist_item( $text, $icon, $icon_color, $text_color, $weight, $row_width ) {
-	$icon_widget = [
-		'id' => eid(),
-		'elType' => 'widget',
-		'widgetType' => 'icon',
-		'settings' => [
-			'selected_icon' => [ 'value' => $icon, 'library' => 'fa-solid' ],
-			'view' => 'default',
-			'primary_color' => $icon_color,
-			'size' => [ 'unit' => 'px', 'size' => 28 ],
-			'_flex_size' => 'none',
-		],
-		'elements' => [],
-	];
+// $circle_bg: when set, builds a genuine two-color icon (a colored circle
+// container + a plain white glyph centered inside it, same technique as
+// Section 4's numbered step badges) instead of a single-color Font Awesome
+// "circle" glyph. Needed for the red X: fa-times-circle/circle-xmark is a
+// single-fill glyph where the X is a HOLE in the path, not a separate white
+// shape — on a white background that hole happens to read as a white X (used
+// for the green checks below, which sit on the white "fit" card and look
+// correct by coincidence), but on the navy "not fit" card the same hole
+// reveals the navy background instead of white, so the X reads as invisible/
+// dark rather than a crisp white X. A real two-layer icon sidesteps this.
+function checklist_item( $text, $icon, $icon_color, $text_color, $weight, $row_width, $circle_bg = null ) {
+	if ( $circle_bg ) {
+		$icon_widget = [
+			'id' => eid(),
+			'elType' => 'container',
+			'settings' => array_merge( flex_container( 'row', [
+				'width' => [ 'unit' => 'px', 'size' => 28 ],
+				// Every container defaults to width:100% (Build Notes #2) unless
+				// EVERY breakpoint gets an explicit px override — without these,
+				// this circle stretched to the full row width on mobile (no
+				// width_mobile set), and with border-radius:100 rendered as an
+				// elongated pill instead of a circle. Caught via mobile screenshot.
+				'width_tablet' => [ 'unit' => 'px', 'size' => 28 ],
+				'width_mobile' => [ 'unit' => 'px', 'size' => 28 ],
+				'height' => [ 'unit' => 'px', 'size' => 28 ],
+				'flex_justify_content' => 'center',
+				'flex_align_items' => 'center',
+				'_flex_size' => 'none',
+				'_flex_size_mobile' => 'none',
+			] ), [
+				'background_background' => 'classic',
+				'background_color' => $circle_bg,
+				'border_radius' => dim( 100, 'px', true ),
+			] ),
+			'elements' => [ [
+				'id' => eid(),
+				'elType' => 'widget',
+				'widgetType' => 'icon',
+				'settings' => [
+					'selected_icon' => [ 'value' => $icon, 'library' => 'fa-solid' ],
+					'view' => 'default',
+					'primary_color' => '#FFFFFF',
+					'size' => [ 'unit' => 'px', 'size' => 14 ],
+					'_flex_size' => 'none',
+				],
+				'elements' => [],
+			] ],
+		];
+	} else {
+		$icon_widget = [
+			'id' => eid(),
+			'elType' => 'widget',
+			'widgetType' => 'icon',
+			'settings' => [
+				'selected_icon' => [ 'value' => $icon, 'library' => 'fa-solid' ],
+				'view' => 'default',
+				'primary_color' => $icon_color,
+				'size' => [ 'unit' => 'px', 'size' => 28 ],
+				'_flex_size' => 'none',
+			],
+			'elements' => [],
+		];
+	}
 
 	$text_widget = [
 		'id' => eid(),
@@ -123,6 +172,7 @@ $heading = [
 		'title' => "Who This Is<br>(and Isn't) For",
 		'header_size' => 'h2',
 		'title_color' => NAVY,
+		'align' => 'center',
 		'typography_typography' => 'custom',
 		'typography_font_family' => 'Plus Jakarta Sans',
 		'typography_font_size' => [ 'unit' => 'px', 'size' => 48 ],
@@ -141,6 +191,7 @@ $subtext = [
 		'title' => 'This clarity helps protect both your business and your patients.',
 		'header_size' => 'p',
 		'title_color' => GRAY,
+		'align' => 'center',
 		'typography_typography' => 'custom',
 		'typography_font_family' => 'Plus Jakarta Sans',
 		'typography_font_size' => [ 'unit' => 'px', 'size' => 20 ],
@@ -150,11 +201,20 @@ $subtext = [
 	'elements' => [],
 ];
 
+// flex_justify_content:'center' vertically centers this column's own
+// content (heading+subtext) within its available height — header_col is a
+// child of the root ROW, which has flex_align_items:'stretch' (below), so
+// it's already stretched to match the row's tallest sibling (the fit/
+// not-fit cards, 353px); without this, the text block sat anchored to the
+// top of that stretched space instead of centered, per the user's Figma
+// reference (its Y position, 86.5, is exactly (353-180)/2 — proof the real
+// design centers this block rather than top-aligning it).
 $header_col = [
 	'id' => eid(),
 	'elType' => 'container',
 	'settings' => flex_container( 'column', [
-		'flex_align_items' => 'stretch',
+		'flex_align_items' => 'center',
+		'flex_justify_content' => 'center',
 		'flex_gap' => gap( 16 ),
 		'width' => [ 'unit' => 'px', 'size' => 364 ],
 		'width_mobile' => [ 'unit' => 'px', 'size' => 340 ],
@@ -244,10 +304,13 @@ $notfit_checklist = [
 		'width' => [ 'unit' => 'px', 'size' => 304 ],
 		'width_mobile' => [ 'unit' => 'px', 'size' => 280 ],
 	] ),
+	// 'fas fa-times' is the plain X glyph (no circle) — the red circle is now
+	// its own container built in checklist_item(), so the icon here only
+	// needs to supply the mark, always rendered white via $circle_bg.
 	'elements' => [
-		checklist_item( "You're looking for legal advice", 'fas fa-times-circle', RED, '#FFFFFF', '600', 304 ),
-		checklist_item( 'You want automatic approvals', 'fas fa-times-circle', RED, '#FFFFFF', '600', 304 ),
-		checklist_item( 'You need bundled compliance subscriptions', 'fas fa-times-circle', RED, '#FFFFFF', '600', 304 ),
+		checklist_item( "You're looking for legal advice", 'fas fa-times', RED, '#FFFFFF', '600', 304, RED ),
+		checklist_item( 'You want automatic approvals', 'fas fa-times', RED, '#FFFFFF', '600', 304, RED ),
+		checklist_item( 'You need bundled compliance subscriptions', 'fas fa-times', RED, '#FFFFFF', '600', 304, RED ),
 	],
 ];
 
@@ -269,8 +332,28 @@ $notfit_card = [
 	'elements' => [ text_wrap( $notfit_title, 304 ), $notfit_checklist ],
 ];
 
-// Root: horizontal padding 101/101 derived exactly ((1440-1238)/2). Vertical
-// padding is an ESTIMATE (no position data available) — see file header.
+// Root: horizontal padding 101/101 derived exactly ((1440-1238)/2). Top
+// padding confirmed exact via the user's inspector screenshot for Frame 46
+// itself (Position X=96, Y=3569) cross-referenced against Frame 32's
+// already-confirmed Position/Height (Top=2672, Height=750 -> bottom=3422):
+// gap = 3569-3422 = 147, modeled as this section's top padding (was the
+// 64px estimate) since Frame 46 has no fill of its own and shows the shared
+// #F6F5F3 canvas, same gray-side convention as Sections 2-3's inter-frame
+// gaps.
+// Bottom padding confirmed exact via Figma's own on-canvas distance
+// annotation between Frame 46 and Frame 112 ("Pricing", Y=4020): 80px —
+// read directly from the tool's measurement tooltip, not derived by
+// subtraction (which would have given 98px off a Y+Height calc that doesn't
+// quite reconcile — the directly-read annotation is the more trustworthy
+// number per this project's established preference for direct reads over
+// arithmetic, so it's used as-is). Frame 112 has its own explicit white
+// fill, so — same gray-side convention — this gap belongs to Section 5's
+// bottom padding (was the 64px estimate), not Section 6's top.
+// NOTE: Frame 46's real X (96) implies a 96/106 asymmetric horizontal
+// padding (1440-96-1238=106), not the clean 101/101 symmetric split derived
+// below — left as-is since only vertical spacing was in scope for these
+// fixes; worth reconciling in a future pass the same way Section 2's
+// asymmetric 108/107 padding was caught.
 $section_root = [
 	'id' => eid(),
 	'elType' => 'container',
@@ -281,7 +364,7 @@ $section_root = [
 		'flex_gap' => gap( 20 ),
 		'background_background' => 'classic',
 		'background_color' => '#F6F5F3',
-		'padding' => dim( [ 64, 101, 64, 101 ], 'px', false ),
+		'padding' => dim( [ 147, 101, 80, 101 ], 'px', false ),
 		'padding_mobile' => dim( [ 40, 20, 40, 20 ], 'px', false ),
 	], site_max_width() ) ), [ '_element_id' => 'who-this-is-for' ] ),
 	'elements' => [ $header_col, $fit_card, $notfit_card ],

@@ -33,16 +33,33 @@
 // Button gap = 543-254-277 = 12 (exact). Root horizontal padding =
 // (1440-1226)/2 = 107 (exact, clean).
 //
-// WHAT'S STILL ESTIMATED (not measured): the root's vertical padding and
-// the two internal gaps (header-to-cards, cards-to-buttons) — the images
-// endpoint gives pixel SIZES of nodes, not their X/Y position, so there's
-// no way to recover vertical spacing between siblings from it alone (unlike
-// Section 3, which had the user's inspector screenshot as a position
-// anchor). Using placeholders: padding-top/bottom 64, gap 48 (header to
-// cards), gap 40 (cards to buttons) — picked to land close to the target
-// 750px total height, not read from Figma. **Flagged in PROJECT_BRIEF for
-// re-verification if /nodes access returns or a fresh inspector screenshot
-// is provided.**
+// UPDATE: root padding/gap were originally estimated (see below) but are now
+// confirmed exact via the user's inspector screenshot for Frame 32 itself:
+// Padding Top 80 / Right 160 / Bottom 80 / Left 160, Gap 36 (single value,
+// applied uniformly between all 3 direct children — header, cards, buttons).
+// Root padding was changed from the 64/107/64/107 estimate to 80/160/80/160,
+// and gap from 48 to 36.
+//
+// The 107px horizontal figure from the original estimate was NOT wrong to
+// keep, though — it's still used below as the cards_row's own fixed width
+// derivation (1226 = 1440 - 2*107) and is left untouched. The two numbers
+// don't conflict: Frame 32's real 160px padding applies only to its
+// AUTO-LAYOUT-FLOWED children (header_block, button_row — both already
+// narrower than the new 1120px content box and centered via
+// flex_align_items:'center'); the 4 step cards are Figma children with
+// "absolute position" toggled on (evidenced by the layer tree showing them
+// as flat siblings under a Flow:Vertical parent despite rendering as a
+// horizontal row) — the same bleed-past-padding technique already
+// documented for the Hero's Texas graphic in PROJECT_BRIEF Build Notes #16.
+// Because cards_row is a fixed 1226px-wide flex child centered via
+// align-items on a 1120px content box, it overflows the (new, larger)
+// padding evenly on both sides by (1226-1120)/2=53px — reproducing that same
+// intentional bleed rather than fighting it. No change needed to cards_row,
+// step_card(), or button_row.
+//
+// Originally-estimated values (now superseded): padding-top/bottom 64, gap
+// 48 uniform — picked to land close to the target 750px total height, not
+// read from Figma.
 //
 // Frame 32 has its own explicit #FFFFFF fill (confirmed in the outline),
 // so this section is WHITE, unlike Sections 2-3's shared canvas gray.
@@ -192,6 +209,12 @@ function step_card( $attachment_id, $number, $title, $body ) {
 				'typography_font_family' => 'Plus Jakarta Sans',
 				'typography_font_size' => [ 'unit' => 'px', 'size' => 16 ],
 				'typography_font_weight' => '700',
+				// Line-height pinned to the circle's own height (30px) so the
+				// number's line box exactly overlaps the flex-centered circle
+				// instead of inheriting a taller default line-height, which was
+				// pushing the glyph visibly off-center.
+				'typography_line_height' => [ 'unit' => 'px', 'size' => 30 ],
+				'align' => 'center',
 			],
 			'elements' => [],
 		] ],
@@ -226,7 +249,10 @@ function step_card( $attachment_id, $number, $title, $body ) {
 			'id' => eid(),
 			'elType' => 'container',
 			'settings' => flex_container( 'column', [
-				'width' => [ 'unit' => 'px', 'size' => 200 ],
+				// Widened from 200 -> 209.5 (251.5 - 30 badge - 12 gap) so the
+				// manual <br> breaks in $title below land where Figma has them
+				// without an unwanted extra auto-wrap on top.
+				'width' => [ 'unit' => 'px', 'size' => 209.5 ],
 			] ),
 			'elements' => [ $title_widget ],
 		] ],
@@ -306,11 +332,15 @@ $cards_row = [
 		'width_tablet' => [ 'unit' => 'px', 'size' => 700 ],
 		'width_mobile' => [ 'unit' => 'px', 'size' => 340 ],
 	] ),
+	// Titles use manual <br> breaks matching Figma's exact line breaks
+	// (confirmed from the user's screenshot) rather than relying on natural
+	// wrapping at the container's width — same precedent as the Hero
+	// heading and this section's own "How <span>It Works</span>" H2.
 	'elements' => [
-		step_card( 92, 1, 'Structured Patient Intake', 'Patients complete intake forms capturing their medical history and relevant health details for evaluation.' ),
+		step_card( 92, 1, 'Structured<br>Patient Intake', 'Patients complete intake forms capturing their medical history and relevant health details for evaluation.' ),
 		step_card( 93, 2, 'Provider Evaluation', 'A licensed provider performs the good faith exam Texas via secure telemedicine when appropriate, ensuring treatments are safe.' ),
-		step_card( 94, 3, 'Documented Medical Decision', 'The medical provider documents the evaluation and determines whether care is appropriate.' ),
-		step_card( 95, 4, 'Your Practice Moves Forward', 'Your team operates with consistency, documentation, and compliance med spa Texas standards in place.' ),
+		step_card( 94, 3, 'Documented Medical<br>Decision', 'The medical provider documents the evaluation and determines whether care is appropriate.' ),
+		step_card( 95, 4, 'Your Practice Moves<br>Forward', 'Your team operates with consistency, documentation, and compliance med spa Texas standards in place.' ),
 	],
 ];
 
@@ -329,17 +359,18 @@ $button_row = [
 	],
 ];
 
-// Root: horizontal padding 107/107 derived exactly ((1440-1226)/2). Vertical
-// padding/gaps are ESTIMATES — see file header comment.
+// Root: padding 80/160/80/160 and gap 36, confirmed exact from the Figma
+// inspector — see file header comment for why 107px still governs
+// cards_row's own width independently of this padding.
 $section_root = [
 	'id' => eid(),
 	'elType' => 'container',
 	'settings' => array_merge( flex_container( 'column', array_merge( [
 		'flex_align_items' => 'center',
-		'flex_gap' => gap( 48 ),
+		'flex_gap' => gap( 36 ),
 		'background_background' => 'classic',
 		'background_color' => '#FFFFFF',
-		'padding' => dim( [ 64, 107, 64, 107 ], 'px', false ),
+		'padding' => dim( [ 80, 160, 80, 160 ], 'px', false ),
 		'padding_mobile' => dim( [ 40, 20, 40, 20 ], 'px', false ),
 	], site_max_width() ) ), [ '_element_id' => 'how-it-works' ] ),
 	'elements' => [ $header_block, $cards_row, $button_row ],

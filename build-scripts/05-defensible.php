@@ -233,7 +233,13 @@ $image_col = [
 // Y=2098 confirmed the same way. Section's own horizontal padding therefore
 // 106/106 (1440-106-1228=106, symmetric — unlike Section 2's 108/107).
 // Top padding 120 = inter-frame gap to Section 2 (see file header comment).
-// Bottom padding 0 until Section 4 is built and its own gap can be measured.
+// Bottom padding 120 = inter-frame gap to Section 4 (Frame 32 "How It
+// Works"), confirmed the same way via the user's inspector screenshot:
+// Frame 54 ends at 2098+454=2552, Frame 32 starts at 2672 -> gap=120,
+// identical size to the Section 2->3 gap above. Modeled as Section 3's
+// bottom padding (not Section 4's top) since Frame 54 has no fill of its
+// own and shows the shared #F6F5F3 canvas, while Frame 32 has an explicit
+// #FFFFFF fill — the gray gap belongs to the gray side.
 $section_root = [
 	'id' => eid(),
 	'elType' => 'container',
@@ -244,7 +250,7 @@ $section_root = [
 		'flex_gap' => gap( 40 ),
 		'background_background' => 'classic',
 		'background_color' => '#F6F5F3',
-		'padding' => dim( [ 120, 106, 0, 106 ], 'px', false ),
+		'padding' => dim( [ 120, 106, 120, 106 ], 'px', false ),
 	], site_max_width() ) ), [ '_element_id' => 'defensible' ] ),
 	'elements' => [ $image_col, $white_card ],
 ];
