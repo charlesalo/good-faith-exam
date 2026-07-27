@@ -81,14 +81,14 @@ function nav_dropdown( $text, $green, $width ) {
 $nav_links_row = [
 	'id' => eid(),
 	'elType' => 'container',
-	'settings' => flex_container( 'row', [
+	'settings' => array_merge( flex_container( 'row', [
 		'flex_align_items' => 'center',
 		'flex_gap' => gap( 28 ),
 		'flex_wrap' => 'nowrap',
 		'width' => [ 'unit' => 'px', 'size' => 615 ],
 		'hide_tablet' => 'hidden-tablet',
 		'hide_mobile' => 'hidden-mobile',
-	] ),
+	] ), [ 'css_classes' => 'gfe-nav-links-row' ] ),
 	'elements' => [
 		nav_link( 'How It Works', '#how-it-works', GRAY ),
 		nav_link( 'Pricing', '#pricing', GRAY ),
@@ -96,6 +96,83 @@ $nav_links_row = [
 		nav_link( 'Who We Serve', '#who-we-serve', GREEN, '700' ),
 		nav_dropdown( 'Locations', GREEN, 90 ),
 		nav_dropdown( 'Compliance', GREEN, 105 ),
+	],
+];
+
+// --- Mobile/tablet hamburger menu ---
+// The desktop nav_links_row above hides entirely below 1024px (hide_tablet/
+// hide_mobile), leaving visitors on tablet/mobile with NO way to reach
+// How It Works / Pricing / About Us / Who We Serve / Locations / Compliance
+// — only the logo + Contact Us button remained reachable. This adds a real
+// hamburger toggle (visible only on tablet+mobile via hide_desktop) plus a
+// slide-down panel repeating the same links stacked vertically, so every
+// nav destination stays reachable at every breakpoint. Toggle behavior
+// (click open/close, aria-expanded, Escape-to-close) lives in
+// wp-content/plugins/gfe-custom-styles/gfe-custom-styles.php, targeting the
+// '_css_classes' hooks below ("gfe-nav-toggle" / "gfe-mobile-nav").
+
+function mobile_nav_link( $text, $href, $color, $weight = '500' ) {
+	return [
+		'id' => eid(),
+		'elType' => 'widget',
+		'widgetType' => 'heading',
+		'settings' => [
+			'title' => $text,
+			'link' => url_link( $href ),
+			'header_size' => 'span',
+			'title_color' => $color,
+			'typography_typography' => 'custom',
+			'typography_font_family' => 'Plus Jakarta Sans',
+			'typography_font_size' => [ 'unit' => 'px', 'size' => 16 ],
+			'typography_font_weight' => $weight,
+			'align' => 'left',
+		],
+		'elements' => [],
+	];
+}
+
+$nav_toggle = [
+	'id' => eid(),
+	'elType' => 'widget',
+	'widgetType' => 'icon',
+	'settings' => [
+		'selected_icon' => [ 'value' => 'fas fa-bars', 'library' => 'fa-solid' ],
+		'size' => [ 'unit' => 'px', 'size' => 22 ],
+		'primary_color' => NAVY,
+		'align' => 'center',
+		'hide_desktop' => 'hidden-desktop',
+		'_css_classes' => 'gfe-nav-toggle',
+		'_flex_size' => 'none',
+	],
+	'elements' => [],
+];
+
+$mobile_nav_panel = [
+	'id' => eid(),
+	'elType' => 'container',
+	'settings' => array_merge( flex_container( 'column', [
+		'flex_gap' => gap( 20 ),
+		'flex_align_items' => 'flex-start',
+		'hide_desktop' => 'hidden-desktop',
+		'background_background' => 'classic',
+		'background_color' => WHITE,
+		'padding' => dim( [ 24, 24, 24, 24 ], 'px', false ),
+		'width' => [ 'unit' => '%', 'size' => 100 ],
+		'position' => 'absolute',
+		'_offset_orientation_h' => 'start',
+		'_offset_x' => [ 'unit' => 'px', 'size' => 0 ],
+		'_offset_orientation_v' => 'start',
+		'_offset_y' => [ 'unit' => 'px', 'size' => 0 ],
+		'z_index' => 50,
+	] ), [ 'css_classes' => 'gfe-mobile-nav' ] ),
+	'elements' => [
+		mobile_nav_link( 'How It Works', '#how-it-works', GRAY ),
+		mobile_nav_link( 'Pricing', '#pricing', GRAY ),
+		mobile_nav_link( 'About Us', '#about-us', GRAY ),
+		mobile_nav_link( 'Who We Serve', '#who-we-serve', GREEN, '700' ),
+		mobile_nav_link( 'Locations', '#locations', GRAY ),
+		mobile_nav_link( 'Compliance', '#defensible', GRAY ),
+		mobile_nav_link( 'Contact Us', '#contact', NAVY, '700' ),
 	],
 ];
 
@@ -131,11 +208,13 @@ $nav_group = [
 	'settings' => flex_container( 'row', [
 		'flex_align_items' => 'center',
 		'flex_gap' => gap( 40 ),
+		'flex_gap_tablet' => gap( 16 ),
+		'flex_gap_mobile' => gap( 12 ),
 		'width' => [ 'unit' => 'px', 'size' => 775 ],
-		'width_tablet' => [ 'unit' => 'px', 'size' => 160 ],
-		'width_mobile' => [ 'unit' => 'px', 'size' => 250 ],
+		'width_tablet' => [ 'unit' => 'px', 'size' => 190 ],
+		'width_mobile' => [ 'unit' => 'px', 'size' => 170 ],
 	] ),
-	'elements' => [ $nav_links_row, $contact_button ],
+	'elements' => [ $nav_links_row, $contact_button, $nav_toggle ],
 ];
 
 $logo_image = [
@@ -169,7 +248,7 @@ $header_root = [
 		'padding_tablet' => dim( [ 16, 32, 16, 32 ], 'px', false ),
 		'padding_mobile' => dim( [ 12, 16, 12, 16 ], 'px', false ),
 	], site_max_width() ) ), [ '_element_id' => 'site-header' ] ),
-	'elements' => [ $logo_image, $nav_group ],
+	'elements' => [ $logo_image, $nav_group, $mobile_nav_panel ],
 ];
 
 // Replace element 0 if it's already the header (re-run safe), else prepend.
